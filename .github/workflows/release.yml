@@ -1,9 +1,11 @@
 name: Release
 # Builds the release file from source and attaches it to the release
-# for the tag. Since 1.0.0 the release ships the .hmod only (the .hnmod
-# for Starling 0.8.0 was discontinued):
-# - the .hmod (Horizon launcher) is built with
-#   cargo-horizon-mod against the SDK the manifest pins.
+# for the tag. Manual dispatch ONLY: the push-on-tag trigger was
+# removed (2026-12-03) because the workflow is dead: it fails at the
+# cargo install step since horizon-rust is gone, so every tag push
+# fired a failed run. Releases are now made by hand (tag + file
+# attach); this workflow stays only for a manual .hmod build if one is
+# ever needed again.
 on:
   workflow_dispatch:
     inputs:
@@ -11,8 +13,6 @@ on:
         description: "Release tag to attach the build to"
         required: true
         default: "v1.0.5"
-  push:
-    tags: ["v*"]
 
 jobs:
   build-hmod:
