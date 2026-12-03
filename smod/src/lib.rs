@@ -17,11 +17,11 @@
 //!   packet;
 //! - `right_click_item` notes the player's own casts and reels, so a
 //!   session starts only on a cast by hand and ends on a reel by hand;
-//! - `register_client_commands` declares `/autofish` (plus its `/letmefish` alias) and their usages to
+//! - `register_client_commands` declares `/autofish` (plus its `/letmefish` alias and the `/lmf` short alias) and their usages to
 //!   the chat tree, each with an executor, so typing it colours and
 //!   completes like the game's own commands instead of showing red as
 //!   unknown;
-//! - `register` declares the nine settings on the mod's page;
+//! - `register` declares the nine settings on the mod's page, in Fishing and Timing clusters;
 //! - `client_player_logging_in` resets the session per connection.
 //!
 //! The nine registered settings hold the values the settings page
@@ -32,12 +32,13 @@
 //! fresh (the .hmod 1.0.5's state lives in the Horizon game, which
 //! this build cannot reach).
 //!
-//! Chat lines the mod prints are branded amber (#dc8d2c) and bold, in
-//! the glue `say()` helper only; the engine keeps returning plain lines.
+//! Chat lines the mod prints are branded in two colours — the tag amber
+//! (#dc8d2c) and bold, the message body moon grey (#c3c6cf) — in the glue
+//! `say()` helper only; the engine keeps returning plain lines.
 
 use mod_api::{
     self, ClientHost, ClientPlayerLoggingInEvent, ClientTickPreEvent, Command,
-    CommandArgumentValue, CommandInvocation, Flow, Hooks, Host, HostSide, Identifier, ItemKey,
+    CommandArgument, CommandArgumentValue, CommandInvocation, Flow, Hooks, Host, HostSide, Identifier, ItemKey,
     MenuClick, RegisterClientCommandsEvent, Registrar, RegistrationContext, RightClickItemEvent,
     ServerboundPlayPacket, SettingChangedEvent, SettingKey, SettingSpec, SettingValue, SwapWith,
     Text,
@@ -342,14 +343,21 @@ fn write_varint(out: &mut Vec<u8>, mut value: u32) {
     }
 }
 
-/// Send one branded chat line: amber (#dc8d2c), bold. `TextStyle` is
-/// `#[non_exhaustive]`, so it is built from its default and the two fields
-/// set, not from a struct literal.
+/// Send one branded chat line: the tag in amber (#dc8d2c), bold, and the
+/// message body in moon grey (#c3c6cf), two spans in one line. Built in
+/// the glue `say()` helper only; the engine keeps returning plain lines.
+/// `TextStyle` is `#[non_exhaustive]`, so it is built from its default
+/// and the fields set, not from a struct literal.
 fn say(host: &mut dyn ClientHost, line: &str) {
-    let mut style = TextStyle::default();
-    style.color = Some("#dc8d2c".to_string());
-    style.bold = Some(true);
-    let _ = host.chat_line(Text::literal(format!("[LetMeFish] {line}")).with_style(style));
+    let mut tag_style = TextStyle::default();
+    tag_style.color = Some("#dc8d2c".to_string());
+    tag_style.bold = Some(true);
+    let mut body_style = TextStyle::default();
+    body_style.color = Some("#c3c6cf".to_string());
+    let text = Text::literal("[LetMeFish] ")
+        .with_style(tag_style)
+        .append(Text::literal(line).with_style(body_style));
+    let _ = host.chat_line(text);
 }
 
 /// Send the engine's answer: its chat lines, branded.
@@ -509,6 +517,18 @@ fn render_argument(value: &CommandArgumentValue) -> String {
     }
 }
 
+/// Rebuild the typed command line from a v3 invocation, WITH a leading
+/// slash: the engine's `command()` strips an optional `/` and answers the
+/// bare root, so the rebuilt line keeps the slash exactly as typed.
+fn rebuild_command_line(literals: &[String], arguments: &[CommandArgument]) -> String {
+    let mut line = format!("/{}", literals.join(" "));
+    for argument in arguments {
+        line.push(' ');
+        line.push_str(&render_argument(&argument.value));
+    }
+    line
+}
+
 /// One registered usage's executor: rebuild the command line the engine
 /// answers (`"/" + literals + rendered arguments`, exactly as the player
 /// typed it) and run it like the old `command` hook did. Returns `Some(0)`
@@ -519,15 +539,24 @@ fn execute_command(host: &mut dyn ClientHost, invocation: &CommandInvocation) ->
         return None;
     }
     load(host);
-    let mut line = format!("/{}", invocation.literals.join(" "));
-    for argument in &invocation.arguments {
-        line.push(' ');
-        line.push_str(&render_argument(&argument.value));
-    }
+    let line = rebuild_command_line(&invocation.literals, &invocation.arguments);
     let out = engine::command(&line)?;
     answer(host, out.lines);
     persist(host);
     Some(0)
+}
+
+/// The settings-page cluster a setting belongs to. Every key in
+/// REGISTERED_SETTINGS must map here; an unmapped key is a bug, not a
+/// silent misfiling under another cluster.
+fn setting_category(key: &str) -> &'static str {
+    match key {
+        // Fishing behaviour.
+        "enabled" | "mode" | "mode_v2" | "protect_at" | "junk_enabled" => "Fishing",
+        // Timing.
+        "recast_delay" | "catch_delay" | "jitter_enabled" | "jitter_max" => "Timing",
+        _ => panic!("LetMeFish setting without a cluster: {key}"),
+    }
 }
 
 #[mod_api::sunrise_mod]
@@ -610,9 +639,11 @@ impl Hooks for Mod {
                 junk_enabled,
             });
         }
-        // All nine settings share one section on the mod's page.
+        // Settings are grouped on the mod's page: fishing behaviour in
+        // one cluster, timing in another. The junk filter sits with
+        // Fishing rather than in a one-setting Filter cluster.
         for key in REGISTERED_SETTINGS {
-            let _ = r.categorize_setting(key, "LetMeFish");
+            let _ = r.categorize_setting(key, setting_category(key));
         }
     }
 
@@ -725,5 +756,35 @@ impl Hooks for Mod {
         }
         load(host);
         engine::reset();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rebuild_command_line_has_leading_slash() {
+        assert_eq!(
+            rebuild_command_line(&["autofish".to_string(), "status".to_string()], &[]),
+            "/autofish status"
+        );
+        assert_eq!(rebuild_command_line(&["lmf".to_string()], &[]), "/lmf");
+    }
+
+    #[test]
+    fn setting_categories_cover_every_setting() {
+        for key in REGISTERED_SETTINGS {
+            assert!(!setting_category(key).is_empty(), "empty cluster for {key}");
+        }
+        assert_eq!(setting_category("enabled"), "Fishing");
+        assert_eq!(setting_category("mode"), "Fishing");
+        assert_eq!(setting_category("mode_v2"), "Fishing");
+        assert_eq!(setting_category("protect_at"), "Fishing");
+        assert_eq!(setting_category("junk_enabled"), "Fishing");
+        assert_eq!(setting_category("recast_delay"), "Timing");
+        assert_eq!(setting_category("catch_delay"), "Timing");
+        assert_eq!(setting_category("jitter_enabled"), "Timing");
+        assert_eq!(setting_category("jitter_max"), "Timing");
     }
 }

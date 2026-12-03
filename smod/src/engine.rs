@@ -36,7 +36,7 @@ use std::sync::{LazyLock, Mutex, MutexGuard};
 
 pub const ID: &str = "auto_fishing";
 pub const NAME: &str = "LetMeFish";
-pub const VERSION: &str = "1.1.0";
+pub const VERSION: &str = "1.1.1";
 pub const DESCRIPTION: &str = "Automates fishing input: reels in on the bite and casts again, with break protection, inventory rod swapping and random delays. Many servers forbid automated fishing — check the rules first.";
 
 /// Recast-delay choices the settings page cycles through, in ticks.
@@ -912,6 +912,26 @@ pub const COMMAND_USAGES: &[&str] = &[
     "letmefish junk list",
     "letmefish junk clear",
     "letmefish junk preset",
+    // Short alias root: the same tree under `/lmf`.
+    "lmf",
+    "lmf status",
+    "lmf help",
+    "lmf toggle",
+    "lmf mode <mode:integer>",
+    "lmf protect <durability:integer>",
+    "lmf delay <ticks:integer>",
+    "lmf catch <ticks:integer>",
+    "lmf jitter <ticks:integer>",
+    "lmf jitter <state:word>",
+    "lmf jitter",
+    "lmf junk",
+    "lmf junk on",
+    "lmf junk off",
+    "lmf junk add <item:word>",
+    "lmf junk remove <item:word>",
+    "lmf junk list",
+    "lmf junk clear",
+    "lmf junk preset",
 ];
 
 const HELP: &[&str] = &[
@@ -927,6 +947,7 @@ const HELP: &[&str] = &[
     "/autofish junk on/off - throw away listed junk, whole stacks (default off)",
     "/autofish junk add <item> / remove <item> / list / clear / preset - manage the junk list",
     "/autofish status - mode, delays, junk, whether a session is running",
+    "/letmefish, /lmf - the same commands under the display name and a short alias",
 ];
 
 fn on_off(b: bool) -> &'static str {
@@ -942,9 +963,10 @@ fn on_off(b: bool) -> &'static str {
 pub fn command(line: &str) -> Option<CommandOut> {
     let line = line.strip_prefix('/').unwrap_or(line);
     let mut words = line.split_whitespace();
-    // Two roots, one mod: `/autofish` is the documented command; `/letmefish`
-    // is the alias under the display name. Either root runs the same parser.
-    if !matches!(words.next()?, "autofish" | "letmefish") {
+    // Three roots, one mod: `/autofish` is the documented command;
+    // `/letmefish` is the alias under the display name, `/lmf` the short
+    // alias. Any root runs the same parser.
+    if !matches!(words.next()?, "autofish" | "letmefish" | "lmf") {
         return None;
     }
     let mut out = CommandOut::default();
@@ -1865,6 +1887,22 @@ mod tests {
         let out = command("/letmefish toggle").expect("alias toggle");
         assert!(out.lines.iter().any(|l| l.starts_with("AutoFish: ")));
         assert!(command("/letmefish nope").is_some());
+    }
+
+    #[test]
+    fn lmf_alias_answers_with_autofish_label() {
+        // `/lmf` is the short alias root: it runs the same parser, and the
+        // status line labels the command AutoFish, not LetMeFish - the glue
+        // already prepends the [LetMeFish] brand tag, so a bracketed tag
+        // here would double the name in chat.
+        reset();
+        let out = command("/lmf status").expect("alias status");
+        assert!(out.lines[0].starts_with("AutoFish: On - mode 2"));
+        assert!(!out.lines.iter().any(|l| l.contains("[AutoFish]")));
+        assert!(!out.lines.iter().any(|l| l.contains("[LetMeFish]")));
+        let out = command("/lmf toggle").expect("alias toggle");
+        assert!(out.lines.iter().any(|l| l.starts_with("AutoFish: ")));
+        assert!(command("/lmf nope").is_some());
     }
 
     #[test]
