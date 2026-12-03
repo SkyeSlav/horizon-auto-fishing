@@ -1,0 +1,18 @@
+id = "auto_fishing"
+name = "LetMeFish"
+version = "1.1.0"
+description = "Automates fishing input: reels in on the bite and casts again, with break protection, inventory rod swapping and random delays. Many servers forbid automated fishing — check the rules first."
+authors = ["SkyeSlav"]
+license = "MIT"
+license_url = "https://github.com/SkyeSlav/horizon-auto-fishing/blob/main/LICENSE"
+homepage = "https://github.com/SkyeSlav/horizon-auto-fishing"
+issues = "https://github.com/SkyeSlav/horizon-auto-fishing/issues"
+# A native mod: Rust in src/, compiled by `cargo sunrise-mod build` against the game build [native] pins, beside data/ and assets/.
+side = "client"
+api = "0.2"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+sunrise = "814d486a73389a36d02a4e5b1e04e43edd13a439"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"
