@@ -3,21 +3,24 @@
 <p align="center"><img src="logo.png" alt="LetMeFish logo: a fishing rod inside a white loop on a dark background" width="180"></p>
 
 <p align="center">
-
-  <a href="https://github.com/SkyeSlav/letmefish/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmefish" 
-alt="Latest release"></a>
-
-  <a href="https://github.com/SkyeSlav/letmefish/actions/workflows/release.yml"><img 
-src="https://github.com/SkyeSlav/letmefish/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
-
+  <a href="https://github.com/SkyeSlav/letmefish/releases/latest"><img src="https://img.shields.io/github/v/release/SkyeSlav/letmefish" alt="Latest release"></a>
+  <a href="https://github.com/SkyeSlav/letmefish/actions/workflows/release.yml"><img src="https://github.com/SkyeSlav/letmefish/actions/workflows/release.yml/badge.svg" alt="Release build status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/SkyeSlav/letmefish" alt="License: MIT"></a>
-
+  <a href="https://github.com/SkyeSlav/letmefish/commits/main"><img src="https://img.shields.io/github/last-commit/SkyeSlav/letmefish" alt="Last commit"></a>
 </p>
 
-Auto fishing for Sunrise: you cast first, and the mod reels in on the bite and casts again. Idea inspired by Simple Auto Fishing, Auto Fishing + and 
+<p align="center">
+  <a href="https://github.com/SkyeSlav/letmefish/stargazers"><img src="https://img.shields.io/github/stars/SkyeSlav/letmefish" alt="Stars"></a>
+  <a href="https://github.com/SkyeSlav/letmefish/releases/latest"><img src="https://img.shields.io/github/downloads/SkyeSlav/letmefish/total" alt="Downloads"></a>
+  <a href="https://github.com/SkyeSlav/letmefish"><img src="https://img.shields.io/github/languages/top/SkyeSlav/letmefish" alt="Top language"></a>
+  <a href="https://github.com/starling-client/starling"><img src="https://img.shields.io/badge/Starling-Preview%207-1f1e48" alt="Built for Starling Preview 7"></a>
+</p>
+
+Auto fishing for Starling: you cast first, and the mod reels in on the bite and casts again. Idea inspired by Simple Auto Fishing, Auto Fishing + and 
 Auto Fisher Pro — a clean-room Rust reimplementation, no code copied.
 
-Originally built for Horizon; now a Sunrise native mod. The current
+Built for Starling. The `.smod` is a Sunrise native mod, so it also
+runs on Sunrise (Starling's upstream). Originally built for Horizon; the current
 build is the `.smod` below — the `.hmod` is frozen at 1.0.5, see
 [Legacy (.hmod)](#legacy-hmod).
 
@@ -41,6 +44,8 @@ automated fishing, or flag it with an anticheat — using it can get you banned.
 ## Install
 
 ### Sunrise (`.smod`, 1.1.0)
+
+Targets Starling; also compatible with Sunrise (Starling's upstream).
 
 Download `letmefish-1.1.0.smod` from the
 [latest release](https://github.com/SkyeSlav/letmefish/releases/latest),
@@ -106,14 +111,6 @@ fishing.
   has no bobber read.
 - **`.hnmod` (Starling 0.8.0): discontinued.** No longer published or
   tested.
-
-## To do
-
-- [ ] **Sunrise registry submission.** The `.smod` is on GitHub; the
-  registry listing is not filed yet.
-- [ ] **Phone test of the 1.1.0 status line and the `/letmefish` alias.**
-  The bite and reel-in are already proven on the phone; the new status
-  text and the second command root still need eyes in game.
 
 ## Layout
 
