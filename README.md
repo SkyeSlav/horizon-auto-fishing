@@ -25,7 +25,7 @@ build is the `.smod` below — the `.hmod` is frozen at 1.0.5, see
 [Legacy (.hmod)](#legacy-hmod).
 
 > **Releases:** grab the ready-built file from the [latest release](https://github.com/SkyeSlav/letmefish/releases/latest) — no build needed. 
-`letmefish-1.1.0.smod` is the Sunrise native build (SDK `814d486a`,
+`letmefish-1.1.1.smod` is the Sunrise native build (SDK `814d486a`,
 game 26.3). It loads on Starling Preview 7, and the bite and reel-in
 were proven there on a live server.
 
@@ -37,17 +37,18 @@ durability.
 - **Rod swapping** — in the all-rods modes, a worn-out rod is swapped for the freshest rod in your hotbar or inventory.
 - **Bobber-killed recast** — if the server kills the bobber, the rod is cast again after the delay.
 - **Junk filter** — off by default, with an empty list. It only throws away items you list and turn on — whole stacks, one stack per tick.
+- **Two-color chat** — chat lines carry an amber bold `[LetMeFish]` tag and a moon-grey message.
 
 This mod automates fishing input: it sends the reel and cast inputs for you, and swaps rods and throws junk with inventory clicks. Many servers forbid AFK or 
 automated fishing, or flag it with an anticheat — using it can get you banned. Check the server's rules first.
 
 ## Install
 
-### Sunrise (`.smod`, 1.1.0)
+### Sunrise (`.smod`, 1.1.1)
 
 Targets Starling; also compatible with Sunrise (Starling's upstream).
 
-Download `letmefish-1.1.0.smod` from the
+Download `letmefish-1.1.1.smod` from the
 [latest release](https://github.com/SkyeSlav/letmefish/releases/latest),
 then install it in the Sunrise launcher: Mods > Installed > Add from
 source > Local `.smod` file. Or copy it into the instance's
@@ -68,12 +69,12 @@ Build it from this repo if you want (needs Rust 1.99+ and the
 `cargo sunrise-mod` tool; the tool fetches the pinned SDK itself):
 
 ```sh
-cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmefish-1.1.0.smod
+cd smod && cargo sunrise-mod build   # target/sunrise-mod/letmefish-1.1.1.smod
 ```
 
 ## Commands
 
-`/autofish` and `/letmefish` do the same thing — use whichever you
+`/autofish`, `/letmefish` and `/lmf` do the same thing — use whichever you
 prefer. `/autofish` is the one the help lists.
 
 - `/autofish` — status: `[LetMeFish] AutoFish: On - mode 2 ...`.
@@ -88,8 +89,9 @@ prefer. `/autofish` is the one the help lists.
 - `/autofish junk add <item> / remove <item> / list / clear / preset` — manage the junk list.
 - `/autofish help` — lists the commands.
 
-The settings page (Options > Mods > LetMeFish) has the toggle, the mode, the two delays, the random delays and the junk filter, all in
-one list.
+The settings page (Options > Mods > LetMeFish) has the same settings,
+grouped into two clusters: Fishing (toggle, mode, break protection, junk
+filter) and Timing (the two delays, the random delays).
 
 ## How it works
 
@@ -114,7 +116,7 @@ fishing.
 
 ## Layout
 
-- `smod/`: the 1.1.0 native `.smod` (Rust crate on the Sunrise mod API) — the same engine, with the game-facing code in `src/lib.rs`.
+- `smod/`: the 1.1.1 native `.smod` (Rust crate on the Sunrise mod API) — the same engine, with the game-facing code in `src/lib.rs`.
 - `hmod/`: the frozen 1.0.5 `.hmod` source.
 - `horizon-registry.toml`: name, summary, description, authors and license for the Horizon registry entry.
 
