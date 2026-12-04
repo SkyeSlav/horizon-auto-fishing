@@ -1,0 +1,11 @@
+summary = "Auto fishing for Starling: reels in on the bite and casts again."
+description = """
+Auto fishing for Starling: you cast first, and the mod reels in on the bite and casts again. The bite comes straight from the game's fishing hook read, so it no longer listens for the splash sound.
+
+Every delay gets a small random extra. Break protection stops using a rod once the protect-at threshold or fewer durability remain, and in the all-rods modes a worn-out rod is swapped for the freshest one in your hotbar or inventory. If the server kills the bobber, the rod is cast again after the delay. The junk filter throws away only the items you list and turn on.
+
+Commands: `/autofish`, `/letmefish` and `/lmf`. Settings are grouped into Fishing and Timing clusters. Chat lines carry an amber bold `[LetMeFish]` tag and a moon-grey message. Many servers forbid automated fishing — check the rules first. Built for Starling; also runs on Sunrise (Starling's upstream).
+"""
+categories = ["game-mechanics", "utility"]
+homepage = "https://github.com/SkyeSlav/letmefish"
+issues = "https://github.com/SkyeSlav/letmefish/issues"
